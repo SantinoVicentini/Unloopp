@@ -1,0 +1,148 @@
+   1 "use client";
+   1 
+   1 import WorkspaceHeader from "@/components/workspaces/WorkspaceHeader";
+   1 import WorkspaceSidebar from "@/components/workspaces/WorkspaceSidebar";
+   1 import { useWorkspaceById } from "@/hooks/workspaces/useWorkspaceById";
+   1 import GenerateProposalWrapper from "@/components/clients/ClientPage/GenerateProposalWrapper";
+   1 import AnalysisFilePicker from "@/components/workspaces/AnalysisFilePicker";
+   1 import { useClerkSupabaseClient } from "@/lib/supabase/supabaseClients";
+   1 import clsx from "clsx";
+   1 import { useEffect, useState } from "react";
+   1 
+   1 export default function WorkspaceFullPage({
+   1   workspaceId,
+   1 }: {
+   1   workspaceId: string;
+   1 }) {
+   1   const { workspace, loading, error } = useWorkspaceById(workspaceId);
+   1   const supabase = useClerkSupabaseClient();
+   1 
+   1   const [proposalsCount, setProposalsCount] = useState<number>(0);
+   1   const [hydrated, setHydrated] = useState(false);
+   1 
+   1   useEffect(() => {
+   1     const run = async () => {
+   1       if (!workspace) return;
+   1       const { count: pCount } = await supabase
+   1         .from("proposals")
+   1         .select("id", { count: "exact", head: true })
+   1         .eq("workspace_id", workspace.id);
+   1       setProposalsCount(pCount || 0);
+   1     };
+   1     run();
+   1   }, [workspace, supabase]);
+   1 
+   1   useEffect(() => {
+   1     if (!loading && workspace) setHydrated(true);
+   1   }, [loading, workspace]);
+   1 
+   1   if (loading && !hydrated)
+   1     return <div className="p-6 text-muted-foreground">Cargando workspace.</div>;
+   1   if (error || !workspace)
+   1     return (
+   1       <div className="p-6 text-red-600">No se pudo cargar el workspace.</div>
+   1     );
+   1 
+   1   const backHref = `/dashboard/clients/${workspace.client_id}`;
+   1   const hasActivity = proposalsCount > 0;
+   1 
+   1   return (
+   1     <div className="min-h-screen">
+   1       <WorkspaceHeader workspace={workspace} backHref={backHref} />
+   1 
+   1       <div
+   1         className={clsx(
+   1           "grid grid-cols-1 gap-6 p-4",
+   1           "lg:grid-cols-[auto_minmax(0,1fr)]"
+   1         )}
+   1       >
+   1         <WorkspaceSidebar
+   1           workspaceId={workspace.id}
+   1           clientId={workspace.client_id}
+   1         />
+   1 
+   1         <main className="space-y-6">
+   1           {!hasActivity && (
+   1             <div className="relative overflow-hidden rounded-2xl border bg-[radial-gradient(100%_60%_at_110%_-10%,rgba(124,58,237,.18),transparent_60%),radial-gradient(80%_60%_at_-10%_110%,rgba(96,165,250,.14),transparent_60%)] bg-card/50 p-6 shadow-sm">
+   1               <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-primary/10 blur-2xl" />
+   1               <div className="pointer-events-none absolute -left-8 -bottom-10 h-32 w-32 rounded-full bg-violet-400/10 blur-2xl" />
+   1               <h2 className="text-lg font-semibold text-foreground">
+   1                 Espacio de colaboración
+   1               </h2>
+   1               <p className="text-sm text-muted-foreground">
+   1                 Cargá tus archivos, elegí qué usar y nosotros nos encargamos.
+   1               </p>
+   1             </div>
+   1           )}
+   1 
+   1           {!hasActivity && (
+   1             <>
+   1               <div className="rounded-2xl border bg-card/60 p-4 shadow-sm">
+   1                 <h3 className="text-sm font-semibold text-foreground mb-1">
+   1                   Cómo empezar
+   1                 </h3>
+   1                 <p className="text-sm text-muted-foreground">
+   1                   1) Subí archivos. 2) Elegí cuáles usar. 3) Escribí notas si
+   1                   querés. 4) Generá con IA.
+   1                 </p>
+   1               </div>
+   1 
+   1               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+   1                 {/* Selección de archivos para el análisis */}
+   1                 <div className="rounded-xl border bg-card p-4 shadow-sm">
+   1                   <h3 className="mb-2 text-sm font-semibold text-foreground">Elegí qué archivos usar</h3>
+   1                   <p className="mb-3 text-sm text-muted-foreground">Seleccioná los documentos que querés incluir en el análisis con IA.</p>
+   1                   <AnalysisFilePicker clientId={workspace.client_id} />
+   1                 </div>
+   1 
+   1                 {/* Notas para IA */}
+   1                 <div className="rounded-xl border bg-card p-4 shadow-sm">
+   1                   <h3 className="mb-2 text-sm font-semibold text-foreground">Notas y propuesta</h3>
+   1                   <GenerateProposalWrapper clientId={String(workspace.client_id)} workspaceId={workspace.id} externalTrigger />
+   1                 </div>
+   1               </div>
+   1             </>
+   1           )}
+   1 
+   1           {hasActivity && (
+   1             <div className="rounded-xl border bg-card p-6 shadow-sm">
+   1               <h2 className="mb-4 text-xl font-semibold text-foreground">
+   1                 Notas y propuesta
+   1               </h2>
+   1               <GenerateProposalWrapper
+   1                 clientId={String(workspace.client_id)}
+   1                 externalTrigger
+   1               />
+   1             </div>
+   1           )}
+   1 
+   1           {hasActivity && (
+   1             <div className="rounded-xl border bg-card p-6 shadow-sm">
+   1               <h3 className="mb-2 text-lg font-semibold text-foreground">
+   1                 Contenido del workspace
+   1               </h3>
+   1               <p className="text-sm text-muted-foreground">
+   1                 Acá verás preguntas clave, ideas y riesgos en cuanto tengas
+   1                 resultados.
+   1               </p>
+   1             </div>
+   1           )}
+   1 
+   1           {/* Botón global para generar con IA */}
+   1           <div className="rounded-xl border bg-card p-4 shadow-sm">
+   1             <button
+   1               type="button"
+   1               className="w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-white bg-[linear-gradient(90deg,#2563EB_0%,#60A5FA_100%)] hover:opacity-90"
+   1               onClick={() => window.dispatchEvent(new CustomEvent("generate-proposal"))}
+   1             >
+   1               Generar requisitos y objetivos del proyecto
+   1             </button>
+   1           </div>
+   1         </main>
+   1       </div>
+   1     </div>
+   1   );
+   1 }
+   1 
+   1 
+

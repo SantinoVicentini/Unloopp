@@ -1,0 +1,153 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Default: modo oscuro tecnológico */
+:root {
+  --radius: 16px;
+  /* Base deep/dark */
+  --background: #0b0f19; /* negro azulado */
+  --foreground: #E5E7EB; /* gris claro */
+  --card: #0f172a; /* graphite */
+  --card-foreground: #E5E7EB;
+  --popover: #0f172a;
+  --popover-foreground: #E5E7EB;
+  /* Marca y acentos neon */
+  --primary: #60A5FA; /* azul eléctrico suave en dark */
+  --primary-foreground: #0b0f19;
+  --secondary: #1f2937; /* gris grafito */
+  --secondary-foreground: #E5E7EB;
+  --muted: #111827;
+  --muted-foreground: #94A3B8;
+  --accent: #7C3AED; /* violeta brillante */
+  --accent-foreground: #FFFFFF;
+  /* Estados */
+  --destructive: #F87171;
+  --border: rgba(255,255,255,0.08);
+  --input: rgba(255,255,255,0.12);
+  --ring: #60A5FA;
+  /* Charts */
+  --chart-1: #60A5FA;
+  --chart-2: #22D3EE; /* cyan */
+  --chart-3: #34D399; /* green */
+  --chart-4: #F472B6; /* fucsia */
+  --chart-5: #A78BFA; /* violeta */
+  /* Sidebar */
+  --sidebar: #0f172a;
+  --sidebar-foreground: #E5E7EB;
+  --sidebar-primary: #60A5FA;
+  --sidebar-primary-foreground: #0b0f19;
+  --sidebar-accent: #111827;
+  --sidebar-accent-foreground: #E5E7EB;
+  --sidebar-border: rgba(255,255,255,0.08);
+  --sidebar-ring: #60A5FA;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* Variante clara opcional */
+.light {
+  --background: #ffffff;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #2563EB;
+  --primary-foreground: #ffffff;
+  --secondary: #F3F4F6;
+  --secondary-foreground: #111827;
+  --muted: #F3F4F6;
+  --muted-foreground: #6B7280;
+  --accent: #1E3A8A;
+  --accent-foreground: #ffffff;
+  --destructive: #DC2626;
+  --border: #E5E7EB;
+  --input: #E5E7EB;
+  --ring: #2563EB;
+  --chart-1: #2563EB;
+  --chart-2: #60A5FA;
+  --chart-3: #10B981;
+  --chart-4: #F59E0B;
+  --chart-5: #06B6D4;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #111827;
+  --sidebar-primary: #2563EB;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #F3F4F6;
+  --sidebar-accent-foreground: #111827;
+  --sidebar-border: #E5E7EB;
+  --sidebar-ring: #2563EB;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply text-foreground;
+    font-family: var(--font-sans), ui-sans-serif, system-ui;
+    background-color: var(--background); /* color base bajo el degradé */
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer utilities {
+  .bg-tech-surface {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(800px 320px at 110% -10%, rgba(124, 58, 237, 0.20), transparent 60%),
+      radial-gradient(500px 320px at -10% 110%, rgba(96, 165, 250, 0.18), transparent 60%);
+    background-repeat: no-repeat;
+    background-attachment: fixed; /* que cubra al hacer scroll */
+    background-position: center top;
+  }
+  .scrollbar-none {
+    -ms-overflow-style: none; /* IE & Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none; /* Chrome/Safari/Opera */
+  }
+}
